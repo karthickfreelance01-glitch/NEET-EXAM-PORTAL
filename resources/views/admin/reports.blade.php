@@ -1,0 +1,25 @@
+@extends('layouts.admin')
+
+@section('title', 'Reports — Macnus NEET Admin')
+@section('page_title', 'Reports')
+@section('crumb', 'System')
+
+@section('content')
+<div class="page-head"><div><h4>Reports</h4><p>Download operational, financial and academic reports.</p></div>
+  <div class="d-flex gap-2"><input type="date" class="form-control form-control-sm" value="2026-11-01"><input type="date" class="form-control form-control-sm" value="2026-12-10"></div></div>
+<div class="row g-4 mb-4">
+  <div class="col-xl-8"><div class="card-x h-100"><div class="card-x-head"><h5>Daily collections (₹)</h5></div><div class="card-x-body"><canvas id="r1" height="110"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-x h-100"><div class="card-x-head"><h5>Students by category</h5></div><div class="card-x-body"><canvas id="r2" height="220"></canvas></div></div></div>
+</div>
+<div class="row g-4"><div class="col-md-6 col-xl-4"><div class="feature card-hover"><div class="fi ico-navy"><i class="bi bi-people"></i></div><h5>Student register</h5><p class="mb-3">All students with batch, category and payment status</p><div class="d-flex gap-2"><button class="btn btn-light-navy btn-sm" data-toast="Student register exported to Excel"><i class="bi bi-file-earmark-excel"></i> Excel</button><button class="btn btn-ghost btn-sm" data-toast="Student register exported to PDF"><i class="bi bi-file-earmark-pdf"></i> PDF</button></div></div></div><div class="col-md-6 col-xl-4"><div class="feature card-hover"><div class="fi ico-teal"><i class="bi bi-currency-rupee"></i></div><h5>Revenue & GST report</h5><p class="mb-3">Day-wise collections, refunds and GST split</p><div class="d-flex gap-2"><button class="btn btn-light-navy btn-sm" data-toast="Revenue & GST report exported to Excel"><i class="bi bi-file-earmark-excel"></i> Excel</button><button class="btn btn-ghost btn-sm" data-toast="Revenue & GST report exported to PDF"><i class="bi bi-file-earmark-pdf"></i> PDF</button></div></div></div><div class="col-md-6 col-xl-4"><div class="feature card-hover"><div class="fi ico-violet"><i class="bi bi-clipboard-data"></i></div><h5>Examination result sheet</h5><p class="mb-3">Rank list with subject-wise marks for any exam or batch</p><div class="d-flex gap-2"><button class="btn btn-light-navy btn-sm" data-toast="Examination result sheet exported to Excel"><i class="bi bi-file-earmark-excel"></i> Excel</button><button class="btn btn-ghost btn-sm" data-toast="Examination result sheet exported to PDF"><i class="bi bi-file-earmark-pdf"></i> PDF</button></div></div></div><div class="col-md-6 col-xl-4"><div class="feature card-hover"><div class="fi ico-green"><i class="bi bi-bar-chart"></i></div><h5>Subject analysis</h5><p class="mb-3">Average, highest and accuracy by subject and topic</p><div class="d-flex gap-2"><button class="btn btn-light-navy btn-sm" data-toast="Subject analysis exported to Excel"><i class="bi bi-file-earmark-excel"></i> Excel</button><button class="btn btn-ghost btn-sm" data-toast="Subject analysis exported to PDF"><i class="bi bi-file-earmark-pdf"></i> PDF</button></div></div></div><div class="col-md-6 col-xl-4"><div class="feature card-hover"><div class="fi ico-gold"><i class="bi bi-question-diamond"></i></div><h5>Question difficulty analysis</h5><p class="mb-3">Percentage of students answering each question correctly</p><div class="d-flex gap-2"><button class="btn btn-light-navy btn-sm" data-toast="Question difficulty analysis exported to Excel"><i class="bi bi-file-earmark-excel"></i> Excel</button><button class="btn btn-ghost btn-sm" data-toast="Question difficulty analysis exported to PDF"><i class="bi bi-file-earmark-pdf"></i> PDF</button></div></div></div><div class="col-md-6 col-xl-4"><div class="feature card-hover"><div class="fi ico-rose"><i class="bi bi-journal-text"></i></div><h5>Exam audit log</h5><p class="mb-3">Start / stop / end events, disconnections and warnings</p><div class="d-flex gap-2"><button class="btn btn-light-navy btn-sm" data-toast="Exam audit log exported to Excel"><i class="bi bi-file-earmark-excel"></i> Excel</button><button class="btn btn-ghost btn-sm" data-toast="Exam audit log exported to PDF"><i class="bi bi-file-earmark-pdf"></i> PDF</button></div></div></div></div>
+@endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+Chart.defaults.font.family='Inter'; Chart.defaults.color='#7b869c';
+const days = Array.from({length:20},(_,i)=>`${21+i>30?(i-9):21+i} ${21+i>30?'Dec':'Nov'}`);
+new Chart(r1,{type:'bar',data:{labels:days,datasets:[{data:days.map((_,i)=>18000+Math.round(Math.sin(i/2)*9000+i*1400)),backgroundColor:'#123274',borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'#eef1f6'}}}}});
+new Chart(r2,{type:'pie',data:{labels:['General','OBC-NCL','SC','ST','EWS'],datasets:[{data:[412,498,186,64,124],backgroundColor:['#123274','#0fa89a','#7c3aed','#f3a712','#e2445c'],borderWidth:2,borderColor:'#fff'}]},options:{plugins:{legend:{position:'bottom',labels:{boxWidth:10,usePointStyle:true}}}}});
+</script>
+@endpush
