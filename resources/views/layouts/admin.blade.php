@@ -2,6 +2,7 @@
 @extends('layouts.app')
 
 @section('body_class', 'app')
+@section('panel', 'admin')
 
 @section('body')
 @include('partials.sidebar', ['panel' => 'admin'])

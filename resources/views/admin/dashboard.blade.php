@@ -1,82 +1,68 @@
 @extends('layouts.admin')
 
-@section('title', 'Admin Dashboard — Macnus NEET')
+@section('title', 'Admin Dashboard — TESTIFY')
 @section('page_title', 'Dashboard')
 @section('crumb', 'Admin')
 
 @section('content')
 <div class="page-head">
-  <div><h4>Good afternoon, Dr. Ramya 👋</h4><p>Here's what's happening across your NEET model examinations today.</p></div>
-  <div class="d-flex gap-2"><select class="form-select form-select-sm" style="width:auto"><option>This month</option><option>Last 7 days</option><option>This year</option></select><a href="{{ route('admin.exams') }}" class="btn btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i> New examination</a></div>
+  <div><h4>Welcome, Dr. Ramya</h4><p>Students, payments and examinations of the NEET model examination series.</p></div>
+  <div class="d-flex gap-2 flex-wrap"><a href="{{ route('admin.questions.pdfs') }}" class="btn btn-ghost btn-sm"><i class="icon-file-up me-1"></i> Upload question PDF</a><a href="{{ route('admin.exams.schedule') }}" class="btn btn-gold btn-sm"><i class="icon-plus me-1"></i> New examination</a></div>
 </div>
 
-<!-- Live strip -->
-<div class="live-banner mb-4">
-  <span class="status-orb orb-live"></span>
-  <div class="flex-grow-1"><b>NEET Model Examination 02 · Batch 02 is LIVE</b><div class="small text-ink-2">Started 2:00 PM · 131 of 142 attempting · 6 submitted · 2:41:18 remaining</div></div>
-  <a href="{{ route('admin.monitoring') }}" class="btn btn-ghost btn-sm"><i class="bi bi-display me-1"></i> Monitor</a>
-  <a href="{{ route('admin.live-control') }}" class="btn btn-navy btn-sm"><i class="bi bi-broadcast-pin me-1"></i> Control centre</a>
-</div>
+<div id="live"></div>
+<div class="row g-3 mb-4" id="stats"></div>
 
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3"><div class="card-x stat card-hover"><span class="ico ico-navy"><i class="bi bi-people"></i></span><div><div class="lbl">Total registered students</div><div class="val">1,284</div><span class="delta text-success"><i class="bi bi-arrow-up-right"></i> 12.4% this month</span></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card-x stat card-hover"><span class="ico ico-green"><i class="bi bi-patch-check"></i></span><div><div class="lbl">Paid students</div><div class="val">1,146</div><span class="delta text-ink-3">89.3% conversion</span></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card-x stat card-hover"><span class="ico ico-gold"><i class="bi bi-hourglass-split"></i></span><div><div class="lbl">Pending payments</div><div class="val">138</div><span class="delta text-danger"><i class="bi bi-arrow-up-right"></i> 9 today</span></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card-x stat card-hover"><span class="ico ico-teal"><i class="bi bi-currency-rupee"></i></span><div><div class="lbl">Total revenue</div><div class="val">₹17.2L</div><span class="delta text-success"><i class="bi bi-arrow-up-right"></i> ₹2.1L this week</span></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card-x stat card-hover"><span class="ico ico-violet"><i class="bi bi-journal-medical"></i></span><div><div class="lbl">Total examinations</div><div class="val">12</div><span class="delta text-ink-3">4 batches this series</span></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card-x stat card-hover"><span class="ico ico-rose"><i class="bi bi-broadcast"></i></span><div><div class="lbl">Active examinations</div><div class="val">1</div><span class="delta text-danger">Live now · Batch 02</span></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card-x stat card-hover"><span class="ico ico-navy"><i class="bi bi-flag"></i></span><div><div class="lbl">Completed examinations</div><div class="val">9</div><span class="delta text-ink-3">2,946 submissions</span></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card-x stat card-hover"><span class="ico ico-green"><i class="bi bi-megaphone"></i></span><div><div class="lbl">Published results</div><div class="val">8</div><span class="delta text-warning">1 awaiting approval</span></div></div></div>
+<div class="row g-4 mb-4">
+  <div class="col-xl-8"><div class="card-x h-100"><div class="card-x-head"><h5>Registrations and revenue</h5><div class="d-flex gap-3 small"><span><i class="dot-fill text-navy"></i> Registrations</span><span><i class="dot-fill" style="color:#E5A323"></i> Revenue (₹K)</span></div></div><div class="card-x-body"><div style="position:relative;height:330px"><canvas id="c1"></canvas></div></div></div></div>
+  <div class="col-xl-4"><div class="card-x h-100"><div class="card-x-head"><h5>Payment status</h5></div><div class="card-x-body"><div style="position:relative;height:210px"><canvas id="c2"></canvas></div>
+    <div class="d-grid gap-2 mt-3 small" id="payKey"></div></div></div></div>
 </div>
 
 <div class="row g-4 mb-4">
-  <div class="col-xl-8"><div class="card-x h-100"><div class="card-x-head"><h5>Registrations & revenue</h5><div class="d-flex gap-3 small"><span><i class="bi bi-circle-fill text-navy"></i> Registrations</span><span><i class="bi bi-circle-fill text-teal"></i> Revenue (₹K)</span></div></div><div class="card-x-body"><canvas id="c1" height="110"></canvas></div></div></div>
-  <div class="col-xl-4"><div class="card-x h-100"><div class="card-x-head"><h5>Payment status</h5></div><div class="card-x-body"><canvas id="c2" height="200"></canvas>
-    <div class="d-grid gap-2 mt-3 small">
-      <div class="d-flex justify-content-between"><span><i class="bi bi-circle-fill text-success"></i> Captured</span><b>1,146</b></div>
-      <div class="d-flex justify-content-between"><span><i class="bi bi-circle-fill text-warning"></i> Pending</span><b>138</b></div>
-      <div class="d-flex justify-content-between"><span><i class="bi bi-circle-fill text-danger"></i> Failed</span><b>47</b></div>
-      <div class="d-flex justify-content-between"><span><i class="bi bi-circle-fill" style="color:var(--violet)"></i> Refunded</span><b>12</b></div>
-    </div></div></div></div>
-</div>
-
-<div class="row g-4 mb-4">
-  <div class="col-xl-6"><div class="card-x h-100"><div class="card-x-head"><h5>Examination performance</h5><select class="form-select form-select-sm" style="width:auto"><option>Average score by subject</option></select></div><div class="card-x-body"><canvas id="c3" height="160"></canvas></div></div></div>
-  <div class="col-xl-6"><div class="card-x h-100"><div class="card-x-head"><h5>Score distribution — Model Exam 03</h5></div><div class="card-x-body"><canvas id="c4" height="160"></canvas></div></div></div>
+  <div class="col-xl-6"><div class="card-x h-100"><div class="card-x-head"><h5>Average marks by subject</h5><small class="text-ink-3">out of 180</small></div><div class="card-x-body"><div style="position:relative;height:270px"><canvas id="c3"></canvas></div></div></div></div>
+  <div class="col-xl-6"><div class="card-x h-100"><div class="card-x-head"><h5>Score distribution, Model Examination 01</h5></div><div class="card-x-body"><div style="position:relative;height:270px"><canvas id="c4"></canvas></div></div></div></div>
 </div>
 
 <div class="row g-4">
-  <div class="col-xl-6">
-    <div class="card-x h-100"><div class="card-x-head"><h5>Recent registrations</h5><a href="{{ route('admin.students') }}" class="small fw-600">View all</a></div>
-      <div class="table-responsive"><table class="table table-x" id="tReg"><thead><tr><th>Student</th><th>Reg. No.</th><th>Batch</th><th>Payment</th></tr></thead><tbody></tbody></table></div></div>
-  </div>
-  <div class="col-xl-6">
-    <div class="card-x h-100"><div class="card-x-head"><h5>Recent payments</h5><a href="{{ route('admin.payments') }}" class="small fw-600">View all</a></div>
-      <div class="table-responsive"><table class="table table-x" id="tPay"><thead><tr><th>Student</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
-  </div>
+  <div class="col-xl-4 col-md-6"><div class="card-x h-100"><div class="card-x-head"><h5>Recent registrations</h5><a href="{{ route('admin.students') }}" class="small fw-600">View all</a></div><div class="table-responsive"><table class="table table-x"><thead><tr><th>Student</th><th>Payment</th></tr></thead><tbody id="tReg"></tbody></table></div></div></div>
+  <div class="col-xl-4 col-md-6"><div class="card-x h-100"><div class="card-x-head"><h5>Recent payments</h5><a href="{{ route('admin.payments') }}" class="small fw-600">View all</a></div><div class="table-responsive"><table class="table table-x"><thead><tr><th>Student</th><th>Amount</th><th>Status</th></tr></thead><tbody id="tPay"></tbody></table></div></div></div>
+  <div class="col-xl-4"><div class="card-x h-100"><div class="card-x-head"><h5>Recent activity</h5><a href="{{ route('admin.live-control') }}" class="small fw-600">Exam control</a></div><div class="card-x-body pt-2"><div class="log-feed" id="log" style="max-height:none"></div></div></div></div>
 </div>
 @endsection
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="{{ asset('assets/js/bank.js') }}?v={{ config('neet.version') }}"></script>
 <script>
-document.querySelector('#tReg tbody').innerHTML = NEET.students.slice(0,6).map(s => `<tr><td><div class="user-cell">${NEET.avatar(s.name)}<div class="t-strong">${s.name}<small>${s.city}, ${s.state}</small></div></div></td><td>${s.reg}</td><td>${s.batch}</td><td>${NEET.pill(s.pay)}</td></tr>`).join('');
-document.querySelector('#tPay tbody').innerHTML = NEET.payments.slice(0,6).map(p => `<tr><td><div class="user-cell">${NEET.avatar(p.name)}<div class="t-strong">${p.name}<small>${p.date}</small></div></div></td><td class="t-strong">${NEET.inr(p.amt)}</td><td>${p.method}</td><td>${NEET.pill(p.status)}</td></tr>`).join('');
+const $ = id => document.getElementById(id), T = NEET.stats();
+function draw() {
+  const n = (...s) => NEET.exams.filter(e => s.includes(e.status)).length;
+  $('live').innerHTML = NEET.exams.filter(e => e.status === 'Live').map(e => { const p = NEET.progress(e); return `<div class="live-banner mb-4"><span class="pill pill-live">LIVE</span><div class="flex-grow-1"><b>${NEET.esc(e.title)}</b><div class="small text-ink-2">${e.batches.map(NEET.batchName).join(', ')}. ${p.writing} of ${p.total} writing, ${p.submitted} submitted, <b data-cd="${e.code}">${NEET.clock(NEET.secondsLeft(e))}</b> left</div></div>
+    <a href="{{ route('admin.monitoring') }}?id=${e.code}" class="btn btn-ghost btn-sm">Monitor</a><a href="{{ route('admin.live-control') }}?id=${e.code}" class="btn btn-navy btn-sm">Exam control</a></div>`; }).join('');
+  $('stats').innerHTML = [['Total students', T.students, 'icon-users', 'ico-navy', '{{ route('admin.students') }}'], ['Paid registrations', T.paid, 'icon-badge-check', 'ico-green', '{{ route('admin.registrations') }}'], ['Pending payments', T.pending, 'icon-hourglass', 'ico-gold', '{{ route('admin.payments') }}'], ['Total questions', NEET.questions.length, 'icon-circle-question-mark', 'ico-blue', '{{ route('admin.questions') }}'],
+    ['Scheduled examinations', n('Upcoming'), 'icon-calendar-days', 'ico-blue', '{{ route('admin.exams') }}?st=Upcoming'], ['Live examinations', n('Live'), 'icon-radio', 'ico-rose', '{{ route('admin.live-control') }}'], ['Completed examinations', n('Completed', 'Result Published'), 'icon-circle-check', 'ico-navy', '{{ route('admin.exams') }}'], ['Published results', n('Result Published'), 'icon-trophy', 'ico-gold', '{{ route('admin.results') }}']]
+    .map(([l, v, i, c, u]) => `<div class="col-6 col-xl-3"><a href="${u}" class="card-x stat card-hover text-decoration-none h-100"><span class="ico ${c}"><i class="${i}"></i></span><div><div class="lbl">${l}</div><div class="val">${v.toLocaleString('en-IN')}</div></div></a></div>`).join('');
+  $('log').innerHTML = NEET.activity().slice(0, 7).map(l => `<div class="lf"><time>${NEET.ago(l.at)}</time><i class="${l.icon} ${l.cls}"></i><span>${NEET.esc(l.text)}</span></div>`).join('') || '<div class="text-center text-ink-3 py-4">No activity yet</div>';
+}
+$('tReg').innerHTML = NEET.students.slice(0, 6).map(s => `<tr><td><div class="user-cell">${NEET.avatar(s.name)}<div class="t-strong">${NEET.esc(s.name)}<small>${s.sid}</small></div></div></td><td>${NEET.pill(s.pay)}</td></tr>`).join('');
+$('tPay').innerHTML = NEET.payments.slice(0, 6).map(p => `<tr><td><div class="t-strong">${NEET.esc(p.name)}</div><small class="text-ink-3">${p.date}</small></td><td class="t-strong">${NEET.inr(p.amt)}</td><td>${NEET.pill(p.status === "Created" ? "Pending" : p.status)}</td></tr>`).join('');
+draw(); document.addEventListener('neet:state', draw);
+setInterval(() => { NEET.tick(); document.querySelectorAll('[data-cd]').forEach(x => { const e = NEET.exam(x.dataset.cd); e.status === 'Live' ? x.textContent = NEET.clock(NEET.secondsLeft(e)) : draw(); }); }, 1000);
 
-Chart.defaults.font.family = 'Inter'; Chart.defaults.color = '#7b869c'; Chart.defaults.plugins.legend.display = false;
-const grid = { color: '#eef1f6' };
-new Chart(c1, { data: { labels: ['Jul','Aug','Sep','Oct','Nov','Dec'], datasets: [
-  { type:'bar', label:'Registrations', data:[84,132,176,248,312,332], backgroundColor:'#123274', borderRadius:6, yAxisID:'y', barThickness:22 },
-  { type:'line', label:'Revenue (₹K)', data:[118,190,262,371,466,497], borderColor:'#0fa89a', backgroundColor:'rgba(15,168,154,.12)', fill:true, tension:.4, yAxisID:'y1', pointRadius:4, pointBackgroundColor:'#fff', borderWidth:2.5 } ] },
-  options: { scales: { y:{ grid, beginAtZero:true }, y1:{ position:'right', grid:{display:false} }, x:{ grid:{display:false} } } } });
-new Chart(c2, { type:'doughnut', data:{ labels:['Captured','Pending','Failed','Refunded'], datasets:[{ data:[1146,138,47,12], backgroundColor:['#16a34a','#f3a712','#e2445c','#7c3aed'], borderWidth:0 }] }, options:{ cutout:'72%' } });
-new Chart(c3, { type:'bar', data:{ labels:['Model 01','Model 02','Model 03'], datasets:[
-  { label:'Physics', data:[92,98,104], backgroundColor:'#123274', borderRadius:5 },
-  { label:'Chemistry', data:[108,112,119], backgroundColor:'#0fa89a', borderRadius:5 },
-  { label:'Botany', data:[121,126,131], backgroundColor:'#16a34a', borderRadius:5 },
-  { label:'Zoology', data:[117,122,128], backgroundColor:'#7c3aed', borderRadius:5 } ] },
-  options:{ plugins:{ legend:{ display:true, position:'bottom', labels:{ boxWidth:10, usePointStyle:true } } }, scales:{ y:{ grid, max:180 }, x:{ grid:{display:false} } } } });
-new Chart(c4, { type:'line', data:{ labels:['0–100','100–200','200–300','300–400','400–500','500–600','600–720'], datasets:[{ data:[6,22,58,141,124,82,16], borderColor:'#2456b3', backgroundColor:'rgba(36,86,179,.12)', fill:true, tension:.45, pointRadius:3 }] },
-  options:{ scales:{ y:{ grid, title:{ display:true, text:'Students' } }, x:{ grid:{display:false}, title:{ display:true, text:'Marks' } } } } });
+Chart.defaults.maintainAspectRatio = false; Chart.defaults.font.family = 'Inter'; Chart.defaults.color = '#64748B'; Chart.defaults.plugins.legend.display = false;
+const grid = { color: '#EDF1F7' }, flat = { grid: { display: false } };
+new Chart(c1, { data: { labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], datasets: [
+  { type: 'line', label: 'Revenue (₹K)', data: [44, 71, 98, 137, 172, 187], borderColor: '#E5A323', backgroundColor: '#E5A323', tension: .35, yAxisID: 'y1', pointRadius: 4, pointBackgroundColor: '#fff', borderWidth: 2.5 },
+  { type: 'bar', label: 'Registrations', data: [38, 61, 84, 118, 148, 162], backgroundColor: '#102D52', borderRadius: 6, yAxisID: 'y', maxBarThickness: 26 } ] },
+  options: { scales: { y: { grid, beginAtZero: true, title: { display: true, text: 'Registrations' } }, y1: { position: 'right', ...flat, beginAtZero: true, title: { display: true, text: 'Revenue (₹K)' } }, x: flat } } });
+const PAY = [['Captured', T.paid, '#16803D'], ['Pending', T.pending, '#E5A323'], ['Failed', T.failed, '#D1345B'], ['Refunded', T.refunded, '#6D3FC0']];
+new Chart(c2, { type: 'doughnut', data: { labels: PAY.map(p => p[0]), datasets: [{ data: PAY.map(p => p[1]), backgroundColor: PAY.map(p => p[2]), borderWidth: 2, borderColor: '#fff' }] }, options: { cutout: '70%' } });
+$('payKey').innerHTML = PAY.map(p => `<div class="d-flex justify-content-between"><span><i class="dot-fill" style="color:${p[2]}"></i> ${p[0]}</span><b>${p[1]}</b></div>`).join('');
+const closed = NEET.closed().reverse(), avg = (c, k) => { const r = NEET.resultsFor(c); return +(r.reduce((a, x) => a + x[k], 0) / r.length).toFixed(1); };
+new Chart(c3, { type: 'bar', data: { labels: ['Physics', 'Chemistry', 'Botany', 'Zoology'], datasets: closed.map((e, i) => ({ label: e.title, data: ['phy', 'chem', 'bot', 'zoo'].map(k => avg(e.code, k)), backgroundColor: ['#102D52', '#E5A323', '#2A5A9C', '#94A3B8'][i % 4], borderRadius: 5, maxBarThickness: 38 })) },
+  options: { plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } } }, scales: { y: { grid, max: 180, beginAtZero: true }, x: flat } } });
+new Chart(c4, { type: 'bar', data: { labels: ['0–100', '101–200', '201–300', '301–400', '401–500', '501–600', '601–720'], datasets: [{ label: 'Students', data: [4, 18, 61, 132, 118, 71, 14], backgroundColor: '#2A5A9C', borderRadius: 5 }] },
+  options: { scales: { y: { grid, title: { display: true, text: 'Students' } }, x: { ...flat, title: { display: true, text: 'Marks' } } } } });
 </script>
 @endpush

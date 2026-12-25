@@ -1,11 +1,11 @@
 @extends('layouts.student')
 
-@section('title', 'My Registration — Macnus NEET')
+@section('title', 'My Registration — TESTIFY')
 @section('page_title', 'My Registration')
 @section('crumb', 'Student')
 
 @section('content')
-<div class="page-head"><div><h4>Registration details</h4><p>Your confirmed registration for the NEET Model Examination series.</p></div><button class="btn btn-light-navy" onclick="print()"><i class="bi bi-printer me-1"></i> Print acknowledgement</button></div>
+<div class="page-head"><div><h4>Registration details</h4><p>Your confirmed registration for the NEET Model Examination series.</p></div><button class="btn btn-light-navy" onclick="print()"><i class="icon-printer me-1"></i> Print acknowledgement</button></div>
 <div class="row g-4">
   <div class="col-lg-8">
     <div class="card-x">
@@ -14,7 +14,9 @@
         <div class="row g-4">
           <div class="col-md-8">
             <dl class="kv">
-              <dt>Registration No.</dt><dd>NMX26-00142</dd>
+              <dt>Student ID</dt><dd>STU26-00142</dd>
+              <dt>Application No.</dt><dd>NMX26-00142</dd>
+              <dt>Payment status</dt><dd><span class="pill pill-green pill-dot">Paid</span></dd>
               <dt>Candidate name</dt><dd>Aarav Krishnan</dd>
               <dt>Date of birth</dt><dd>22/03/2008</dd>
               <dt>Gender</dt><dd>Male</dd>
@@ -26,7 +28,7 @@
               <dt>Address</dt><dd>14, Perundurai Road, Erode, Tamil Nadu 638011</dd>
             </dl>
           </div>
-          <div class="col-md-4 text-center"><span class="avatar avatar-xl" style="background:#123274;border-radius:12px;width:120px;height:146px">AK</span><div class="small text-ink-3 mt-2">Photograph on file</div></div>
+          <div class="col-md-4 text-center"><span class="avatar avatar-xl" style="background:#102D52;border-radius:12px;width:120px;height:146px">AK</span><div class="small text-ink-3 mt-2">Photograph on file</div></div>
         </div>
       </div>
     </div>

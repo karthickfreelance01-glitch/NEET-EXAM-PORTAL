@@ -1,47 +1,43 @@
 @extends('layouts.admin')
 
-@section('title', 'Result Management — Macnus NEET Admin')
-@section('page_title', 'Result Management')
-@section('crumb', 'Results')
+@section('title', 'Review Results — TESTIFY Admin')
+@section('page_title', 'Review Results')
+@section('crumb', 'Result Management')
 
 @section('content')
-<div class="page-head"><div><h4>Result review & publication</h4><p>Results are calculated automatically when an examination ends. Review and approve them before you publish.</p></div></div>
-<div class="card-x mb-4"><div class="card-x-body">
-  <div class="stepper mb-4">
-    <div class="s done"><b><i class="bi bi-check"></i></b> Select exam</div><div class="bar"></div>
-    <div class="s done"><b><i class="bi bi-check"></i></b> Select batch</div><div class="bar"></div>
-    <div class="s active"><b>3</b> Preview & review</div><div class="bar"></div>
-    <div class="s"><b>4</b> Confirm</div><div class="bar"></div>
-    <div class="s"><b>5</b> Publish</div>
-  </div>
-  <div class="row g-3 align-items-end">
-    <div class="col-md-4"><label class="form-label">Examination</label><select class="form-select"><option>NEET Model Examination 02</option><option>NEET Model Examination 03 (published)</option></select></div>
-    <div class="col-md-3"><label class="form-label">Batch</label><select class="form-select"><option>Batch 02 (B02)</option></select></div>
-    <div class="col-md-5 d-flex gap-2 justify-content-md-end"><button class="btn btn-ghost" data-toast="Results recalculated: 142 records, 0 discrepancies"><i class="bi bi-arrow-repeat me-1"></i> Recalculate</button><button class="btn btn-ghost" data-toast="Result sheet exported" data-toast-type="info"><i class="bi bi-file-earmark-excel me-1"></i> Export</button></div>
-  </div>
-</div></div>
-
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3"><div class="card-x stat"><span class="ico ico-navy"><i class="bi bi-people"></i></span><div><div class="lbl">Evaluated</div><div class="val">142</div></div></div></div>
-  <div class="col-6 col-lg-3"><div class="card-x stat"><span class="ico ico-green"><i class="bi bi-graph-up"></i></span><div><div class="lbl">Highest</div><div class="val">634</div></div></div></div>
-  <div class="col-6 col-lg-3"><div class="card-x stat"><span class="ico ico-teal"><i class="bi bi-bar-chart"></i></span><div><div class="lbl">Average</div><div class="val">412.6</div></div></div></div>
-  <div class="col-6 col-lg-3"><div class="card-x stat"><span class="ico ico-gold"><i class="bi bi-check2-square"></i></span><div><div class="lbl">Qualified (≥ 50th pct.)</div><div class="val">71</div></div></div></div>
-</div>
-
+<div class="page-head"><div><h4>Student submissions and marks</h4><p>Open a student to check every answer. Then approve the results.</p></div><button class="btn btn-ghost" id="csv"><i class="icon-file-spreadsheet me-1"></i> Export</button></div>
+<div class="card-x mb-4"><div class="card-x-body"><div class="row g-3 align-items-end">
+  <div class="col-md-5"><label class="form-label" for="ex">Examination</label><select class="form-select" id="ex"></select></div>
+  <div class="col-md-3"><label class="form-label" for="ba">Batch</label><select class="form-select" id="ba"><option>Batch 02 (B02)</option></select></div>
+  <div class="col-md-4 d-flex gap-2 align-items-center justify-content-md-end"><span id="pill"></span><button class="btn btn-teal" id="ok"><i class="icon-circle-check me-1"></i> Approve results</button></div>
+</div></div></div>
+<div class="stat-row mb-4" id="stats"></div>
 <div class="card-x">
-  <div class="card-x-head"><h5>Calculated results — preview</h5><div class="d-flex gap-2 align-items-center"><span class="pill pill-gold pill-dot" id="resStatus">Awaiting approval</span><button class="btn btn-teal btn-sm" id="btnApprove"><i class="bi bi-check2-circle me-1"></i> Confirm results</button><button class="btn btn-sm text-white" style="background:var(--violet)" id="btnPublish" disabled><i class="bi bi-megaphone me-1"></i> PUBLISH RESULT</button></div></div>
-  <div class="table-responsive"><table class="table table-x" id="tbl"><thead><tr><th>Rank</th><th>Student</th><th>Category</th><th class="text-center">Physics</th><th class="text-center">Chemistry</th><th class="text-center">Biology</th><th class="text-center">Correct</th><th class="text-center">Wrong</th><th class="text-center">Total</th><th class="text-center">%</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="card-x-body border-top d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-  <small class="text-ink-3">Showing 1–8 of 142 students</small>
-  <ul class="pagination pagination-sm mb-0"><li class="page-item disabled"><a class="page-link" href="#">‹</a></li><li class="page-item active"><a class="page-link" href="#">1</a></li><li class="page-item"><a class="page-link" href="#">2</a></li><li class="page-item"><a class="page-link" href="#">3</a></li><li class="page-item"><a class="page-link" href="#">›</a></li></ul>
-</div>
+  <div class="card-x-head"><div class="toolbar"><div class="search-box" style="min-width:240px"><i class="icon-search"></i><input class="form-control form-control-sm" id="q" placeholder="Search name, student ID or roll no." aria-label="Search students"></div>
+    <select class="form-select form-select-sm" style="width:auto" id="fs" aria-label="Submission status"><option value="">All submissions</option><option>Submitted</option><option>Auto-submitted</option></select></div></div>
+  <div class="table-responsive"><table class="table table-x tight" id="tbl"><thead><tr><th>Student name</th><th>Student ID</th><th>Roll number</th><th>Examination</th><th class="text-center">Physics</th><th class="text-center">Chemistry</th><th class="text-center">Biology</th><th class="text-center">Total</th><th>Submission</th><th class="text-end">Action</th></tr></thead><tbody></tbody></table></div>
+  <div class="card-x-body border-top d-flex justify-content-between align-items-center flex-wrap gap-2 py-3" id="pager"></div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-document.querySelector('#tbl tbody').innerHTML = NEET.results.map(r => `<tr><td><span class="pill ${r.rank<=3?'pill-gold':'pill-gray'}">${r.rank<=3?'<i class="bi bi-trophy-fill"></i> ':''}#${r.rank}</span></td><td><div class="user-cell">${NEET.avatar(r.name)}<div class="t-strong">${r.name}<small>${r.reg}</small></div></div></td><td>${r.cat}</td><td class="text-center">${r.phy}</td><td class="text-center">${r.chem}</td><td class="text-center">${r.bio}</td><td class="text-center text-success">${r.correct}</td><td class="text-center text-danger">${r.wrong}</td><td class="text-center t-strong">${r.total}</td><td class="text-center">${(r.total/7.2).toFixed(1)}</td><td class="text-end"><a href="{{ route('scorecard') }}" class="btn btn-ghost btn-icon btn-sm" title="Scorecard"><i class="bi bi-file-earmark-medical"></i></a></td></tr>`).join('');
-btnApprove.onclick = () => NEET.confirm({title:'Confirm results?', text:'You have reviewed the scores for 142 students in Batch 02. Confirming locks the marks for publication.', ok:'Confirm results', cls:'btn-teal', icon:'bi-check2-circle', iconCls:'ico-green'}, () => { resStatus.className='pill pill-teal pill-dot'; resStatus.textContent='Approved'; btnApprove.disabled = true; btnPublish.disabled = false; NEET.toast('Results approved. You can now publish them.'); });
-btnPublish.onclick = () => NEET.confirm({title:'Publish result?', text:'Results go to <b>142 students</b> in Batch 02: dashboard alerts, result emails, and scorecards ready to download.', ok:'Publish now', cls:'btn-navy', icon:'bi-megaphone', iconCls:'ico-violet'}, () => { resStatus.className='pill pill-violet pill-dot'; resStatus.textContent='Published'; btnPublish.disabled = true; NEET.toast('Result published. 142 notifications and emails queued.', 'ok', 'Published'); });
+const $ = id => document.getElementById(id), viewUrl = '{{ route('admin.results.answers') }}';
+const closed = NEET.closed(), live = NEET.exams.filter(e => ['Live', 'Stopped'].includes(e.status)), want = new URLSearchParams(location.search).get('exam');
+$('ex').innerHTML = closed.map(e => `<option value="${e.code}">${NEET.esc(e.title)}</option>`).join('') + live.map(e => `<option disabled>${NEET.esc(e.title)} (still running)</option>`).join('');
+if (closed.some(e => e.code === want)) $('ex').value = want;
+const ex = () => NEET.exam($('ex').value), batches = () => NEET.fill($('ba'), ex().batches.filter(b => b === 'B02').concat(ex().batches.filter(b => b !== 'B02')).map(b => [b, NEET.batchName(b) + (b === 'B02' ? '' : ' (no sample rows)')])), rowsNow = () => !$('ba').value || $('ba').value === 'B02' ? NEET.resultsFor($('ex').value) : [];
+const st = r => r.auto ? 'Auto-submitted' : 'Submitted';
+const table = NEET.table({ body: '#tbl tbody', foot: '#pager', noun: 'sample submissions', row: r => `<tr><td><div class="user-cell">${NEET.avatar(r.name)}<span class="t-strong">${r.name}</span></div></td><td class="text-nowrap">${r.sid}</td><td>${NEET.roll(r, $('ex').value)}</td><td class="text-nowrap" title="${NEET.esc(ex().title)}">${ex().code}</td><td class="text-center">${r.phy}</td><td class="text-center">${r.chem}</td><td class="text-center">${r.bio}</td><td class="text-center t-strong text-nowrap">${r.total} / 720</td><td>${NEET.pill(st(r))}</td><td class="text-end"><a class="btn btn-light-navy btn-sm" href="${viewUrl}?s=${r.reg}&exam=${$('ex').value}">View</a></td></tr>` });
+function draw() { const t = q.value.toLowerCase(); table.show(rowsNow().filter(r => (!fs.value || st(r) === fs.value) && (!t || (r.name + r.sid + NEET.roll(r, $('ex').value)).toLowerCase().includes(t)))); }
+function state() { const st = NEET.stage(ex()), T = rowsNow().map(r => r.total), size = NEET.sizes(ex());
+  $('pill').innerHTML = NEET.pill({ Pending: 'Not calculated', Calculated: 'Awaiting review' }[st] || st);
+  $('ok').disabled = st === 'Published'; $('ok').className = 'btn ' + (st === 'Calculated' ? 'btn-gold' : 'btn-navy'); $('ok').innerHTML = { Pending: 'Calculate first', Calculated: '<i class="icon-circle-check me-1"></i> Approve results', Approved: 'Go to publish <i class="icon-arrow-right ms-1"></i>', Published: '<i class="icon-lock me-1"></i> Marks are locked' }[st];
+  $('stats').innerHTML = T.length ? [['Papers submitted', size.all, 'icon-send', 'ico-navy'], ['Highest', Math.max(...T), 'icon-trending-up', 'ico-green'], ['Average', (T.reduce((a, b) => a + b) / T.length).toFixed(1), 'icon-chart-column', 'ico-blue'], ['Lowest', Math.min(...T), 'icon-trending-down', 'ico-gold']].map(([l, v, i, k]) => `<div class="card-x stat"><span class="ico ${k}"><i class="${i}"></i></span><div><div class="lbl">${l}</div><div class="val">${v}</div></div></div>`).join('') : ''; }
+$('ok').onclick = () => { const st = NEET.stage(ex()); if (st === 'Pending') return location.href = '{{ route('admin.results.calculate') }}?exam=' + ex().code; if (st === 'Approved') return location.href = '{{ route('admin.results.publish') }}?exam=' + ex().code;
+  NEET.confirm({ title: 'Approve these results?', text: `You have checked the marks of <b>${NEET.esc(ex().title)}</b>. Students cannot see them until you publish.`, ok: 'Approve', cls: 'btn-gold', icon: 'icon-circle-check', iconCls: 'ico-green' }, () => { NEET.setStage(ex().code, 'Approved'); NEET.log(ex().code, 'icon-circle-check', 'text-success', `Dr. S. Ramya approved the results of ${ex().title}`); state(); NEET.toast('You can publish them now.', 'ok', 'Results approved'); }); };
+$('ex').onchange = () => { batches(); state(); draw(); }; $('ba').onchange = () => { state(); draw(); }; fs.onchange = q.oninput = draw;
+$('csv').onclick = () => NEET.csv(`results-${$('ex').value}.csv`, [['Student name', 'Student ID', 'Roll number', 'Examination', 'Physics', 'Chemistry', 'Biology', 'Total', 'Submission'], ...rowsNow().map(r => [r.name, r.sid, NEET.roll(r, $('ex').value), ex().title, r.phy, r.chem, r.bio, r.total, st(r)])]);
+batches(); state(); draw();
 </script>
 @endpush

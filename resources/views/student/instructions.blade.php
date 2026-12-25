@@ -1,6 +1,6 @@
 @extends('layouts.student')
 
-@section('title', 'Examination Instructions — Macnus NEET')
+@section('title', 'Examination Instructions — TESTIFY')
 @section('page_title', 'Examination Instructions')
 @section('crumb', 'Student')
 
@@ -8,7 +8,7 @@
 <div class="row g-4">
   <div class="col-lg-8">
     <div class="card-x">
-      <div class="card-x-head"><div><h5>NEET Model Examination 02 — General instructions</h5><small class="text-ink-3">Read these carefully before you start the examination</small></div></div>
+      <div class="card-x-head"><div><h5>Examination instructions</h5><small class="text-ink-3">Read these carefully before you start the examination</small></div></div>
       <div class="card-x-body">
         <ol class="rules">
           <li>The examination has <b>180 questions</b>: 45 each in Physics, Chemistry, Biology (Botany) and Biology (Zoology).</li>
@@ -34,13 +34,13 @@
           <span><i class="st-skip">2</i> Not answered</span>
           <span><i class="st-ans">3</i> Answered</span>
           <span><i class="st-rev">4</i> Marked for review</span>
-          <span><i class="st-ansrev">5</i> Answered &amp; marked for review (will be evaluated)</span>
+          <span style="white-space:normal"><i class="st-ansrev">5</i> Answered and marked for review (will be marked)</span>
         </div>
       </div>
     </div>
     <div class="card-x card-x-body">
       <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="ack"><label for="ack" class="form-check-label small">I have read and understood the instructions. I agree to follow the examination rules.</label></div>
-      <a href="{{ route('exam.live') }}" class="btn btn-navy w-100 disabled" id="goBtn"><i class="bi bi-play-circle me-1"></i> Proceed to examination</a>
+      <a href="{{ route('exam.live') }}" class="btn btn-navy w-100 disabled" id="goBtn"><i class="icon-circle-play me-1"></i> Proceed to examination</a>
     </div>
   </div>
 </div>
@@ -48,6 +48,8 @@
 
 @push('scripts')
 <script>
+const live = NEET.myExams().find(e => NEET.studentStatus(e) === 'Live');
+if (live) goBtn.href += '?id=' + live.code; else { goBtn.textContent = 'No examination is live now'; ack.disabled = true; }
 ack.onchange = () => goBtn.classList.toggle('disabled', !ack.checked);
 </script>
 @endpush
