@@ -76,7 +76,8 @@
     document.addEventListener('click', e => { if (!e.target.closest('.tb-search')) dd.hidden = true; });
   }
   /* Another tab changed the demo state */
-  document.addEventListener('neet:state', () => { shell(); const n = NEET.notes(NEET.panel)[0]; if (n && n.unread && Date.now() - n.at < 8000) NEET.toast(NEET.esc(n.text), 'info', NEET.esc(n.title)); });
+  let told = 0;
+  document.addEventListener('neet:state', () => { shell(); const n = NEET.notes(NEET.panel)[0]; if (n && n.unread && n.at !== told && Date.now() - n.at < 8000) { told = n.at; NEET.toast(NEET.esc(n.text), 'info', NEET.esc(n.title)); } });
   /* Save a table as a CSV file that Excel opens */
   NEET.csv = (name, rows) => { const cell = v => { v = String(v ?? ''); if (/^[=+@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); NEET.toast(`${name} downloaded`); };
@@ -86,6 +87,8 @@
     const logo = document.querySelector('.logo img'), row = (r, t) => `<tr>${r.map(c => `<${t}>${NEET.esc(c)}</${t}>`).join('')}</tr>`;
     f.contentDocument.write(`<title>${NEET.esc(title)}</title><style>body{font:11px Inter,Arial,sans-serif;color:#17243A;margin:24px}header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #E5A323;padding-bottom:10px;margin-bottom:14px}img{height:54px}h1{font-size:17px;margin:0}small{color:#64748B}table{width:100%;border-collapse:collapse}th,td{border:1px solid #D8DFEA;padding:5px 7px;text-align:left}th{background:#071D3B;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}</style><header>${logo ? `<img src="${logo.src}">` : ''}<div><h1>${NEET.esc(title)}</h1><small>${new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</small></div></header><table><thead>${row(rows[0], 'th')}</thead><tbody>${rows.slice(1).map(r => row(r, 'td')).join('')}</tbody></table>`);
     f.contentDocument.close(); setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 400); };
+  /* Copy text; the second way is for sites opened without https */
+  NEET.copy = async text => { try { await navigator.clipboard.writeText(text); return true; } catch (e) { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; (document.querySelector('.modal.show') || document.body).appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* not allowed */ } t.remove(); return ok; } };
   /* Make a chosen picture small enough to keep */
   NEET.shrink = (file, max, cb) => { const i = new Image(); i.onload = () => { const k = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); cb(c.toDataURL('image/jpeg', .85)); }; i.onerror = () => NEET.toast('This picture could not be opened.', 'err'); i.src = URL.createObjectURL(file); };
   /* Forms with data-keep remember their fields in this browser (never passwords or files) */
@@ -118,7 +121,7 @@
   NEET.table = ({ body, foot, size = 10, noun = 'rows', row, empty = 'Nothing matches these filters.', after }) => {
     let items = [], page = 1;
     const tb = document.querySelector(body), ft = document.querySelector(foot);
-    const cols = tb.closest('table').querySelectorAll('thead th').length;
+    const inTable = tb.closest('table'), cols = inTable ? inTable.querySelectorAll('thead th').length : 0;
     const t = {
       show(list, keepPage) { items = list; page = keepPage ? page : 1; t.draw(); },
       go(p) { page = p; t.draw(); },
@@ -126,7 +129,7 @@
         const pages = Math.max(1, Math.ceil(items.length / size));
         page = Math.min(Math.max(1, page), pages);
         const from = (page - 1) * size, part = items.slice(from, from + size);
-        tb.innerHTML = part.map(row).join('') || `<tr><td colspan="${cols}" class="text-center text-ink-3 py-5"><i class="icon-search d-block fs-3 mb-2"></i>${empty}</td></tr>`;
+        tb.innerHTML = part.map(row).join('') || (inTable ? `<tr><td colspan="${cols}" class="text-center text-ink-3 py-5"><i class="icon-search d-block fs-3 mb-2"></i>${empty}</td></tr>` : `<div class="col-12"><div class="card-x empty"><i class="icon-search"></i><p class="mt-2 mb-0">${empty}</p></div></div>`);
         const near = [...new Set([1, page - 1, page, page + 1, pages])].filter(p => p >= 1 && p <= pages);
         ft.innerHTML = `<small class="text-ink-3">${items.length ? `Showing ${from + 1}–${from + part.length} of ${items.length} ${noun}` : `0 ${noun}`}</small>
           <ul class="pagination pagination-sm mb-0"><li class="page-item ${page === 1 ? 'disabled' : ''}"><button type="button" class="page-link" data-p="${page - 1}" aria-label="Previous page">‹</button></li>${near.map((p, i) => `${i && p - near[i - 1] > 1 ? '<li class="page-item disabled"><span class="page-link">…</span></li>' : ''}<li class="page-item ${p === page ? 'active' : ''}"><button type="button" class="page-link" data-p="${p}">${p}</button></li>`).join('')}<li class="page-item ${page === pages ? 'disabled' : ''}"><button type="button" class="page-link" data-p="${page + 1}" aria-label="Next page">›</button></li></ul>`;

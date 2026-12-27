@@ -58,6 +58,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::view('questions', 'admin.questions')->name('questions');
     Route::view('questions/add', 'admin.question-form')->name('questions.create');
     Route::view('questions/import', 'admin.question-import')->name('questions.import');
+    Route::view('questions/images', 'admin.question-images')->name('questions.images');
     Route::view('questions/pdfs', 'admin.question-pdfs')->name('questions.pdfs');
     Route::view('registrations', 'admin.registrations')->name('registrations');
     Route::view('reports', 'admin.reports')->name('reports');

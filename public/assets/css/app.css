@@ -674,3 +674,19 @@ img.sc-photo{object-fit:cover}
 .sc-table .pic{width:25mm;padding:.8mm!important}
 .sc-qr img,.sc-qr canvas{width:23mm!important;height:23mm!important;margin:0 auto}
 .sc-photo{width:23mm;height:28mm}
+
+/* question images */
+q-img{display:block}
+q-img img,.q-img img{display:block;max-width:100%;height:auto}
+.q-miss{display:inline-flex;gap:.4rem;align-items:center;font-size:.82rem;color:var(--ink-3)}
+.q-thumb{width:84px;height:56px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px;display:grid;place-items:center;overflow:hidden;flex:none}
+.q-thumb img{max-height:46px;width:auto}
+.q-thumb .q-miss{font-size:0}.q-thumb .q-miss i{font-size:1.1rem}
+.q-row-img img{max-height:84px;width:auto;margin-top:.5rem;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}
+.img-path{color:var(--navy-700);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.35rem .6rem;font-size:.8rem;white-space:nowrap;user-select:all}
+#iB img{margin:0 auto;max-height:64vh;width:auto}
+.seg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#fff;max-width:100%}
+.seg button{border:0;background:none;border-radius:9px;padding:.55rem 1rem;font-weight:600;font-size:.9rem;color:var(--ink-2);display:inline-flex;gap:.5rem;align-items:center}
+.seg button.active{background:var(--navy-800);color:#fff}
+.seg .n{font-size:.75rem;opacity:.75}
+@media (max-width:575.98px){.seg{display:flex}.seg button{flex:1;justify-content:center;padding:.55rem .4rem;font-size:.82rem}.seg button i{display:none}}

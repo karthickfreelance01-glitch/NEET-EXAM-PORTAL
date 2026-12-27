@@ -93,6 +93,13 @@
         status: i % 17 === 16 ? 'Inactive' : 'Active' });
     });
   });
+  /* Questions with an image file. They are not part of any sample examination. */
+  [['Physics', 'Current Electricity', 'Medium', 'physics-resistor-network.png', 'The equivalent resistance between A and B in the circuit is:', ['13 Ω', '6 Ω', '9 Ω', '4 Ω'], 1, '6 Ω and 3 Ω in parallel give 2 Ω. With 4 Ω in series, the total is 6 Ω.'],
+   ['Chemistry', 'Chemical Kinetics', 'Medium', 'chemistry-energy-profile.png', 'The activation energy of the forward reaction shown in the figure is:', ['120 kJ mol⁻¹', '100 kJ mol⁻¹', '80 kJ mol⁻¹', '20 kJ mol⁻¹'], 2, 'Activation energy = 120 − 40 = 80 kJ mol⁻¹'],
+   ['Botany', 'Cell Division', 'Easy', 'botany-cell-division-stage.png', 'The stage of mitosis shown in the figure is:', ['Prophase', 'Anaphase', 'Telophase', 'Metaphase'], 3, 'The chromosomes are lined up at the equator of the cell, so it is metaphase.'],
+   ['Zoology', 'Circulation', 'Easy', 'zoology-ecg-wave.png', 'The wave marked X in this ECG shows:', ['Depolarisation of the atria', 'Depolarisation of the ventricles', 'Repolarisation of the ventricles', 'Closing of the heart valves'], 0, 'X is the P wave. It shows the depolarisation of the atria.']
+  ].forEach(([sub, topic, diff, file, text, opts, ans, exp]) => NEET.questions.push({ id: 'Q-' + BASE[sub], sub, topic, diff, text, image: NEET.imgDir + file, img: NEET.imgTag(NEET.imgDir + file), opts, ans, pos: 4, neg: 1, exp, status: 'Active', extra: true }));
+
   /* Additions, edits and deletions made on the admin pages are kept in this browser */
   const SAMPLE = NEET.questions, store = NEET.collection('questions', SAMPLE, 'id');
   NEET.bank = { save: (id, patch) => { store.save(id, patch); fresh(); }, merge: many => { store.merge(many); fresh(); }, remove: id => { store.remove(id); fresh(); },
@@ -105,10 +112,14 @@
 
   /* A 180-question paper: 45 active questions per subject. offset gives each examination a different set. */
   NEET.paper = (offset = 0) => ['Physics', 'Chemistry', 'Botany', 'Zoology'].flatMap(s => {
-    const pool = SAMPLE.filter(q => q.sub === s && q.status === 'Active');
+    const pool = SAMPLE.filter(q => q.sub === s && q.status === 'Active' && !q.extra);
     return Array.from({ length: 45 }, (_, i) => pool[(i + offset) % pool.length]);
   });
   /* Question set of one examination: the saved selection, or the sample set */
   NEET.examPaper = code => { const e = NEET.exam(code), ids = e && e.qids; return ids ? ids.map(id => NEET.questions.find(q => q.id === id) || SAMPLE.find(q => q.id === id)).filter(Boolean) : NEET.paper((parseInt(code.slice(-2), 10) - 1) * 4); };
   NEET.usedIn = q => NEET.exams.filter(e => ['Live', 'Stopped', 'Completed', 'Result Published'].includes(e.status) && NEET.examPaper(e.code).some(x => x.id === q.id)).map(e => e.code);
+  /* Question Bank of the students. A question that waits in an examination stays hidden until that examination is over. */
+  NEET.studentBank = () => { const over = new Set(), wait = new Set(), picked = new Set();
+    NEET.exams.forEach(e => { if (!e.q) return; const to = ['Completed', 'Result Published'].includes(e.status) ? over : e.qids ? picked : wait; NEET.examPaper(e.code).forEach(q => to.add(q.id)); });
+    return NEET.questions.filter(q => q.status === 'Active' && !picked.has(q.id) && (over.has(q.id) || !wait.has(q.id))).sort((a, b) => (b.at || 0) - (a.at || 0) || !!b.image - !!a.image); };
 })();

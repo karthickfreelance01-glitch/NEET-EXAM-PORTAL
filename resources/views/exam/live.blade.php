@@ -117,7 +117,7 @@ document.addEventListener('neet:ready', () => {
   function render() {
     const q = Q[cur], s = state[cur], sub = q.sub; if (!locked) s.visited = true;
     qNum.textContent = 'Question ' + (cur + 1); qSub.textContent = SUBJECTS[sub][1]; qText.textContent = q.text;
-    $('qImg').hidden = !q.img; $('qImg').innerHTML = q.img || '';
+    $('qImg').hidden = !q.img; if ($('qImg').dataset.q !== String(cur)) { $('qImg').dataset.q = cur; $('qImg').innerHTML = q.img || ''; }
     $('opts').innerHTML = q.opts.map((o, i) => `<button class="opt ${s.ans === i ? 'selected' : ''}" data-i="${i}" aria-pressed="${s.ans === i}" ${locked ? 'disabled' : ''}><span class="k">${'ABCD'[i]}</span><span>${NEET.esc(o)}</span></button>`).join('');
     $('opts').querySelectorAll('.opt').forEach(b => b.onclick = () => select(+b.dataset.i));
     subTabs.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('active', i === sub); $('tabc' + i).textContent = state.slice(from[i], from[i + 1]).filter(x => x.ans !== null).length + '/' + size(i); });

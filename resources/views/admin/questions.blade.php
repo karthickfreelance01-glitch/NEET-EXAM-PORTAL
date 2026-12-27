@@ -47,7 +47,7 @@ function stats() {
 }
 
 const table = NEET.table({ body: '#tbl tbody', foot: '#pager', noun: 'questions', row: q => `<tr>
-  <td class="t-strong text-nowrap">${q.id}</td><td>${NEET.esc(q.text)}</td><td>${NEET.pill(q.sub)}</td><td>${q.topic}</td><td>${NEET.pill(q.diff)}</td>
+  <td class="t-strong text-nowrap">${q.id}</td><td>${NEET.esc(q.text)}${q.img ? ' <span class="text-ink-3 small text-nowrap"><i class="icon-image"></i> Image</span>' : ''}</td><td>${NEET.pill(q.sub)}</td><td>${q.topic}</td><td>${NEET.pill(q.diff)}</td>
   <td><span class="pill pill-green" title="${NEET.esc(q.opts[q.ans])}">${'ABCD'[q.ans]}</span></td>
   <td class="text-nowrap"><span class="text-success fw-600">+${q.pos}</span> / <span class="text-danger fw-600">−${q.neg}</span></td><td>${NEET.pill(q.status)}</td>
   <td><div class="d-flex gap-1 justify-content-end">

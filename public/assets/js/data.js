@@ -206,3 +206,28 @@ NEET.publish = code => { const e = NEET.saveExam(code, { status: 'Result Publish
   if (e.batches.includes('B02')) NEET.notify('student', 'icon-trophy', 'ico-gold', 'Result published', `Your marks for ${e.title} are ready.`); };
 /* Settings kept by a form with data-keep, as a list of values */
 NEET.kept = (name, i, other) => { const v = NEET.state['keep_' + name]; return v && v[i] !== undefined && v[i] !== '' ? v[i] : other; };
+
+/* ---------------- question images ----------------
+   A question keeps only the path, for example assets/question-images/circuit.png. The picture comes from that
+   folder in public, or from this browser when the admin uploaded it on the Question Images page. */
+NEET.imgDir = 'assets/question-images/';
+NEET.imageStore = () => NEET.collection('images', NEET.imageFolder || [], 'path');
+NEET.images = () => NEET.imageStore().all();
+/* What was pasted in Excel (a path, a full link or a file name) -> the path, or null */
+NEET.imgPath = v => { let n = String(v ?? '').trim().replace(/^["']+|["']+$/g, '').split(/[?#]/)[0].split(/[\\/]/).pop(); try { n = decodeURIComponent(n); } catch (e) { /* keep it as typed */ } n = n.trim(); return /^[\p{L}\p{M}\p{N}_ .()-]+\.(png|jpe?g|webp|gif)$/iu.test(n) ? NEET.imgDir + n : null; };
+NEET.imgTag = path => `<q-img path="${String(path).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)}"></q-img>`;
+(function () {
+  const urls = {}, saved = p => (NEET.state.c_images || {})[p];
+  const inFolder = p => document.body.dataset.images + '/' + encodeURIComponent(p.slice(NEET.imgDir.length));
+  /* Uploaded here -> object URL; deleted -> null; anything else is a file in the folder */
+  NEET.imgUrl = async p => { const s = saved(p); if (s === null) return null; if (!s || !s.at) return inFolder(p); if (urls[p] && urls[p].at === s.at) return urls[p].url;
+    const f = await NEET.files.get('img:' + p).catch(() => null); if (!f) return inFolder(p); urls[p] = { at: s.at, url: URL.createObjectURL(f) }; return urls[p].url; };
+  customElements.define('q-img', class extends HTMLElement {
+    async connectedCallback() {
+      if (this.firstChild) return;
+      const none = () => { this.innerHTML = '<span class="q-miss"><i class="icon-image-off"></i> Image not found</span>'; }, url = await NEET.imgUrl(this.getAttribute('path'));
+      if (!url) return none();
+      const i = new Image(); i.alt = 'Figure for the question'; i.onerror = none; i.src = url; this.replaceChildren(i);
+    }
+  });
+})();

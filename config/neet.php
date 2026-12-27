@@ -13,7 +13,7 @@
 return [
 
     // Change this after editing files in public/assets, so browsers load the new version
-    'version' => '2.0',
+    'version' => '2.1',
 
     'org' => [
         'name'    => 'TESTIFY',
@@ -52,6 +52,7 @@ return [
             ['label' => 'Question Bank',           'icon' => 'icon-circle-question-mark',       'route' => 'admin.questions'],
             ['label' => 'Add Questions',           'icon' => 'icon-square-plus',          'route' => 'admin.questions.create'],
             ['label' => 'Question PDFs',           'icon' => 'icon-file-text',            'route' => 'admin.questions.pdfs'],
+            ['label' => 'Question Images',         'icon' => 'icon-image-up',             'route' => 'admin.questions.images'],
             ['label' => 'Import Questions',        'icon' => 'icon-file-up', 'route' => 'admin.questions.import'],
             ['label' => 'Categories',              'icon' => 'icon-network',            'route' => 'admin.categories'],
             ['heading' => 'Exam Management'],
